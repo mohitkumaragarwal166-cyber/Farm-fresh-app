@@ -1,0 +1,9 @@
+{
+  "name": "Farm Fresh",
+  "short_name": "Farm Fresh",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f7f1",
+  "theme_color": "#1f6b3b",
+  "icons": []
+}

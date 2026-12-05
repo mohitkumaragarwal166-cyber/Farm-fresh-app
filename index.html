@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6b3b"><link rel="manifest" href="manifest.json">
+<title>Farm Fresh | Bring Nature Home</title>
+<style>
+:root{--green:#1f6b3b;--light:#f2f7f1;--ink:#203026}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--ink)}
+header{background:var(--green);color:white;padding:22px 16px}header h1{margin:0;font-size:27px}header p{margin:6px 0 0}.wrap{padding:14px;max-width:850px;margin:auto}
+input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #ccd8cd}input{width:100%;margin-bottom:10px}
+.filters{display:flex;gap:8px;overflow:auto;padding:5px 0 12px}.filters button{white-space:nowrap;background:white}.filters button.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{background:white;border-radius:14px;padding:13px;box-shadow:0 1px 5px #0001}.plant{font-size:32px}.item h3{margin:7px 0 4px;font-size:16px}.muted{color:#647368;font-size:13px}.item button,.primary{background:var(--green);color:white;border:0;width:100%;margin-top:9px}
+.panel{background:white;padding:14px;border-radius:14px;margin-top:15px}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:8px 0}.line button{padding:6px 10px}.notice{font-size:13px;color:#5a665d;line-height:1.5}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>🌿 Farm Fresh</h1><p>Bring Nature Home · Siliguri & nearby areas</p></header>
+<div class="wrap">
+<input id="search" placeholder="Search plants..." aria-label="Search plants">
+<div class="filters" id="filters"></div>
+<div class="grid" id="products"></div>
+<section class="panel"><h2>🛒 Your Cart (<span id="count">0</span>)</h2><div id="cart"><p class="muted">Your cart is empty.</p></div>
+<label for="customer">Your name</label><input id="customer" placeholder="Name">
+<label for="address">Delivery address</label><input id="address" placeholder="Full address in Siliguri or nearby">
+<label for="payment">Payment preference</label><select id="payment"><option>Cash on Delivery</option><option>UPI (confirm payment details on WhatsApp)</option></select>
+<button class="primary" id="order">Send order on WhatsApp</button>
+<p class="notice">Prices and availability are confirmed by Farm Fresh before order acceptance. Delivery charges, if any, will be confirmed on WhatsApp. UPI payment is arranged directly with the business; this demo does not collect payments.</p>
+</section>
+<p class="notice">Farm Fresh · Contact: 6295180371</p>
+</div>
+<script>
+const products = [
+  {
+    "name": "Hibiscus",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Bougainvillea",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Rose",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Jasmine",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Ixora",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Adenium",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Marigold",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Petunia",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Chrysanthemum",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Periwinkle",
+    "category": "Flowering",
+    "price": null
+  },
+  {
+    "name": "Mango",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Guava",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Lemon",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Pomegranate",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Papaya",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Dragon Fruit",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Litchi",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Avocado",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Orange",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Apple",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Curry Leaf",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Amla",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Jamun",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Fig",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Grapes",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Mulberry",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Jackfruit",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Banana",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Sapota",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Passion Fruit",
+    "category": "Fruit",
+    "price": null
+  },
+  {
+    "name": "Money Plant",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Areca Palm",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Peace Lily",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Snake Plant",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "ZZ Plant",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Rubber Plant",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Monstera",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Syngonium",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Aglaonema",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Spider Plant",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Philodendron",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Dracaena",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Boston Fern",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Anthurium",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Lucky Bamboo",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Calathea",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Dieffenbachia",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Jade Plant",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Pothos",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Ficus Bonsai",
+    "category": "Indoor",
+    "price": null
+  },
+  {
+    "name": "Croton",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Hamelia",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Duranta",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Golden Cypress",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Tecoma",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Allamanda",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Plumbago",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Mussaenda",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Ruellia",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Gardenia",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Fountain Grass",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Lantana",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Alternanthera",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Coleus",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Portulaca",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Wedelia",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Asystasia",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Clerodendrum",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Canna Lily",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Crape Jasmine",
+    "category": "Outdoor",
+    "price": null
+  },
+  {
+    "name": "Bottle Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Raphis Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Bismarck Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Areca Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Foxtail Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Date Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Christmas Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Fan Palm",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Phoenix Roebelenii",
+    "category": "Palm",
+    "price": null
+  },
+  {
+    "name": "Ponytail Palm",
+    "category": "Palm",
+    "price": null
+  }
+];
+let category="All", cart={};
+const categories=["All","Flowering","Fruit","Indoor","Outdoor","Palm"];
+const filters=document.getElementById("filters");
+categories.forEach(c=>{let b=document.createElement("button");b.textContent=c;b.className=c===category?"active":"";b.onclick=()=>{category=c;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x.textContent===c));render()};filters.appendChild(b)});
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>(category==="All"||p.category===category)&&p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.map((p,i)=>`<article class="item"><div class="plant">🪴</div><h3>${p.name}</h3><div class="muted">${p.category}</div><div class="muted">Price: Confirm on WhatsApp</div><button onclick="add('${p.name.replace(/'/g,"\\'")}')">Add to cart</button></article>`).join("");
+ renderCart();
+}
+function add(n){cart[n]=(cart[n]||0)+1;renderCart()}
+function renderCart(){
+ let entries=Object.entries(cart), count=entries.reduce((s,[n,q])=>s+q,0);
+ document.getElementById("count").textContent=count;
+ document.getElementById("cart").innerHTML=entries.length?entries.map(([n,q])=>`<div class="line"><span>${n} × ${q}</span><span><button onclick="changeQty('${n.replace(/'/g,"\\'")}',-1)">−</button> <button onclick="changeQty('${n.replace(/'/g,"\\'")}',1)">+</button></span></div>`).join(""):"<p class='muted'>Your cart is empty.</p>";
+}
+function changeQty(n,d){cart[n]=(cart[n]||0)+d;if(cart[n]<=0)delete cart[n];renderCart()}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("order").onclick=()=>{
+ const entries=Object.entries(cart);if(!entries.length){alert("Please add plants to your cart.");return}
+ const name=document.getElementById("customer").value.trim(),address=document.getElementById("address").value.trim();
+ if(!name||!address){alert("Please enter your name and delivery address.");return}
+ const payment=document.getElementById("payment").value;
+ const msg=`Farm Fresh order%0AName: ${encodeURIComponent(name)}%0ADelivery address: ${encodeURIComponent(address)}%0APayment: ${encodeURIComponent(payment)}%0AItems:%0A${encodeURIComponent(entries.map(([n,q])=>`${n} x ${q}`).join("\n"))}`;
+ window.open("https://wa.me/916295180371?text="+msg,"_blank");
+};
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"))}
+render();
+</script></body></html>
